@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPC Prompt Library</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;font-size:14px;color:#2C2C2A;background:#fff}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:#f8f8f7;border-bottom:1px solid #e0e0dd;position:sticky;top:0;z-index:100}
+  .top-logo{font-size:13px;font-weight:700;color:#185FA5;letter-spacing:.01em}
+  .lang-switch{display:flex;gap:6px}
+  .lang-btn{padding:5px 14px;font-size:12px;font-weight:600;border-radius:20px;border:1.5px solid #185FA5;background:transparent;color:#185FA5;cursor:pointer;transition:all .15s;font-family:Arial,sans-serif}
+  .lang-btn.active{background:#185FA5;color:#fff}
+  .shell{display:flex;min-height:calc(100vh - 50px)}
+  .sidebar{width:220px;min-width:220px;background:#f8f8f7;border-right:1px solid #e0e0dd;padding:14px 0;position:sticky;top:50px;height:calc(100vh - 50px);overflow-y:auto;flex-shrink:0}
+  .sb-title{font-size:10px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:.09em;padding:0 14px 10px;border-bottom:1px solid #e0e0dd;margin-bottom:8px}
+  .nav-item{display:flex;align-items:flex-start;gap:8px;padding:8px 14px;font-size:12.5px;color:#5F5E5A;cursor:pointer;border-left:2px solid transparent;text-decoration:none;line-height:1.35;transition:all .12s;font-family:Arial,sans-serif}
+  .nav-item:hover{background:#fff;color:#2C2C2A}
+  .nav-item.active{background:#fff;color:#185FA5;border-left:2px solid #185FA5;font-weight:700}
+  .nav-num{font-size:10px;font-weight:700;color:#185FA5;background:#E6F1FB;border-radius:4px;padding:2px 5px;min-width:20px;text-align:center;flex-shrink:0;margin-top:1px}
+  .body{flex:1;padding:28px 36px;max-width:760px;overflow-y:auto}
+  .doc-top{margin-bottom:30px;padding-bottom:18px;border-bottom:1px solid #e0e0dd}
+  .doc-chip{display:inline-flex;align-items:center;background:#E6F1FB;color:#185FA5;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px}
+  .doc-title{font-size:22px;font-weight:700;margin-bottom:4px;color:#2C2C2A}
+  .doc-sub{font-size:13px;color:#5F5E5A}
+  .section{margin-bottom:44px;scroll-margin-top:60px}
+  .sec-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .sec-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-top:2px}
+  .ic-blue{background:#E6F1FB}.ic-teal{background:#E1F5EE}.ic-amber{background:#FAEEDA}.ic-pink{background:#FBEAF0}.ic-green{background:#EAF3DE}
+  .sec-num{font-size:10px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+  .sec-title{font-size:17px;font-weight:700;line-height:1.3;color:#2C2C2A}
+  .sec-desc{font-size:12.5px;color:#5F5E5A;margin-top:2px}
+  .intro-text{font-size:13px;color:#5F5E5A;line-height:1.7;margin-bottom:12px}
+  .sub-label{font-size:10.5px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:.07em;margin:14px 0 6px}
+  .req-list{margin:0 0 12px;padding-left:0;list-style:none}
+  .req-list li{font-size:13px;color:#5F5E5A;line-height:1.65;padding:2px 0 2px 16px;position:relative}
+  .req-list li:before{content:"—";position:absolute;left:0;color:#888780}
+  .box{background:#fff;border:1px solid #e0e0dd;border-radius:10px;overflow:hidden;margin-top:6px}
+  .box-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:#f8f8f7;border-bottom:1px solid #e0e0dd}
+  .box-label{font-size:10px;font-weight:700;color:#888780;text-transform:uppercase;letter-spacing:.07em}
+  .copy-btn{font-size:11.5px;color:#185FA5;cursor:pointer;padding:4px 10px;border-radius:5px;border:1.5px solid #B5D4F4;background:transparent;font-weight:700;font-family:Arial,sans-serif;transition:background .12s}
+  .copy-btn:hover{background:#E6F1FB}
+  .box-text{padding:14px 16px;font-size:12.5px;color:#2C2C2A;white-space:pre-wrap;font-family:'Courier New',monospace;line-height:1.7}
+  .ph{color:#185FA5;background:#E6F1FB;border-radius:3px;padding:0 3px;font-family:'Courier New',monospace}
+  .divider{border:none;border-top:1px solid #e0e0dd;margin:34px 0}
+  .tip{margin-top:12px;padding:9px 13px;background:#E6F1FB;border-radius:8px;font-size:12.5px;color:#185FA5;line-height:1.5}
+  .lang-section{display:none}
+  .lang-section.visible{display:block}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-logo">⚡ PPC Prompt Library</div>
+  <div class="lang-switch">
+    <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR RU -->
+  <nav class="sidebar" id="sidebar-ru">
+    <div class="sb-title">Prompt Library</div>
+    <a class="nav-item active" href="#ru-p1" onclick="setActive(this,'ru')"><span class="nav-num">01</span>Написание объявлений</a>
+    <a class="nav-item" href="#ru-p2" onclick="setActive(this,'ru')"><span class="nav-num">02</span>Анализ бренда</a>
+    <a class="nav-item" href="#ru-p3" onclick="setActive(this,'ru')"><span class="nav-num">03</span>Анализ сайта (UX)</a>
+    <a class="nav-item" href="#ru-p4" onclick="setActive(this,'ru')"><span class="nav-num">04</span>Анализ ответов</a>
+    <a class="nav-item" href="#ru-p5" onclick="setActive(this,'ru')"><span class="nav-num">05</span>Google Doc оптимизация</a>
+  </nav>
+
+  <!-- SIDEBAR EN -->
+  <nav class="sidebar" id="sidebar-en" style="display:none">
+    <div class="sb-title">Prompt Library</div>
+    <a class="nav-item active" href="#en-p1" onclick="setActive(this,'en')"><span class="nav-num">01</span>Ad Copywriting</a>
+    <a class="nav-item" href="#en-p2" onclick="setActive(this,'en')"><span class="nav-num">02</span>Brand Analysis</a>
+    <a class="nav-item" href="#en-p3" onclick="setActive(this,'en')"><span class="nav-num">03</span>UX & Offer Audit</a>
+    <a class="nav-item" href="#en-p4" onclick="setActive(this,'en')"><span class="nav-num">04</span>Client Reply Review</a>
+    <a class="nav-item" href="#en-p5" onclick="setActive(this,'en')"><span class="nav-num">05</span>Google Doc Optimizer</a>
+  </nav>
+
+  <main class="body">
+
+    <!-- ═══════════════ RU ═══════════════ -->
+    <div class="lang-section visible" id="lang-ru">
+
+      <div class="doc-top">
+        <div class="doc-chip">⚡ PPC Prompt Toolkit</div>
+        <div class="doc-title">Google Ads & Marketing — Библиотека промтов</div>
+        <div class="doc-sub">5 готовых промтов для senior PPC специалистов — скопируй и замени выделенные поля</div>
+      </div>
+
+      <!-- RU 01 -->
+      <section class="section" id="ru-p1">
+        <div class="sec-header">
+          <div class="sec-icon ic-blue">✏️</div>
+          <div>
+            <div class="sec-num">Промт 01</div>
+            <div class="sec-title">Написание объявлений</div>
+            <div class="sec-desc">Google Ads, Meta Ads и другие площадки — заголовки, описания, CTA</div>
+          </div>
+        </div>
+        <p class="intro-text">Создание рекламных текстов для Google Ads, Meta Ads и других площадок: заголовки, описания, CTA, варианты под разные аудитории и цели кампании.</p>
+        <div class="sub-label">Роль</div>
+        <p class="intro-text">Выступи как senior PPC copywriter с опытом создания высококонверсионных объявлений для Google Ads.</p>
+        <div class="sub-label">Задача</div>
+        <ul class="req-list">
+          <li>Создай 2 полностью разных рекламных объявления, каждое с отдельным углом подачи (например: цена / выгода / боль / доверие / скорость / результат)</li>
+          <li>В текстах используй преимущества продукта, особенности, скидки, акции, гарантии, срочность или другие элементы, которые могут повысить CTR и конверсию</li>
+        </ul>
+        <div class="sub-label">Для каждого объявления</div>
+        <ul class="req-list">
+          <li>15 заголовков (до 30 символов, разные по смыслу, без повторов идей)</li>
+          <li>4 коротких описания (до 90 символов)</li>
+          <li>5 длинных заголовков (до 90 символов)</li>
+        </ul>
+        <div class="sub-label">Требования к текстам</div>
+        <ul class="req-list">
+          <li>Строго использовать только реальные УТП и оффер (не выдумывать факты)</li>
+          <li>Усиливать CTR через конкретику (цифры, сроки, выгоды)</li>
+          <li>Избегать повторов формулировок</li>
+        </ul>
+        <div class="sub-label">Промт</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Скопировать и заполнить</span><button class="copy-btn" onclick="cp('ru-t1')">Копировать</button></div>
+          <div class="box-text" id="ru-t1">Выступи как senior PPC copywriter с опытом создания высококонверсионных объявлений для Google Ads.
+
+Создай 2 полностью разных рекламных объявления, каждое с отдельным углом подачи
+(например: цена / выгода / боль / доверие / скорость / результат).
+
+В текстах используй преимущества продукта, особенности, скидки, акции, гарантии,
+срочность или другие элементы, которые могут повысить CTR и конверсию.
+
+Для каждого объявления создай:
+— 15 заголовков (до 30 символов, разные по смыслу, без повторов идей)
+— 4 коротких описания (до 90 символов)
+— 5 длинных заголовков (до 90 символов)
+
+Требования к текстам:
+— строго использовать только реальные УТП и оффер (не выдумывать факты)
+— усиливать CTR через конкретику (цифры, сроки, выгоды)
+— избегать повторов формулировок
+
+Ссылка на продукт/бренд: [ВСТАВИТЬ ССЫЛКУ]
+Примеры текущих объявлений и ключи (если есть): [ПРИКРЕПИТЬ ФАЙЛ ИЛИ ВСТАВИТЬ ТЕКСТ]</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- RU 02 -->
+      <section class="section" id="ru-p2">
+        <div class="sec-header">
+          <div class="sec-icon ic-teal">🔍</div>
+          <div>
+            <div class="sec-num">Промт 02</div>
+            <div class="sec-title">Знакомство и анализ бренда</div>
+            <div class="sec-desc">УТП, сильные стороны, анализ отзывов, выводы для рекламы</div>
+          </div>
+        </div>
+        <p class="intro-text">Выступи как senior PPC strategist и marketing analyst.</p>
+        <ul class="req-list">
+          <li>Проанализируй сайт клиента и коротко познакомь меня с брендом: чем занимается компания, что продаёт, кому продаёт и в чём её основная ценность. Пиши просто, понятно и без воды</li>
+          <li>Проанализируй продукт / услугу и выдели все сильные стороны, особенности и уникальности, которые можно использовать как УТП: материалы, технологии, сервис, гарантии, сроки, опыт, подход, дополнительные преимущества</li>
+          <li>Проанализируй отзывы о бренде на сайте клиента и внешних площадках. Кратко покажи: что чаще всего хвалят, что важно клиентам, какие боли закрывает продукт, есть ли повторяющийся негатив</li>
+          <li>В конце дай вывод: какие 3–5 главных преимуществ стоит использовать в рекламе Google Ads</li>
+        </ul>
+        <div class="sub-label">Промт</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Скопировать и заполнить</span><button class="copy-btn" onclick="cp('ru-t2')">Копировать</button></div>
+          <div class="box-text" id="ru-t2">Выступи как senior PPC strategist и marketing analyst.
+
+Проанализируй сайт клиента и коротко познакомь меня с брендом: чем занимается компания,
+что продаёт, кому продаёт и в чём её основная ценность. Пиши просто, понятно и без воды.
+
+Далее проанализируй продукт / услугу и выдели все сильные стороны, особенности и уникальности,
+которые можно использовать как УТП: материалы, технологии, сервис, гарантии, сроки,
+опыт, подход, дополнительные преимущества.
+
+После этого проанализируй отзывы о бренде на сайте клиента и внешних площадках. Кратко покажи:
+что чаще всего хвалят, что важно клиентам, какие боли закрывает продукт,
+есть ли повторяющийся негатив.
+
+В конце дай вывод: какие 3–5 главных преимуществ стоит использовать в рекламе Google Ads.
+
+Сайт клиента: [ВСТАВИТЬ ССЫЛКУ]</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- RU 03 -->
+      <section class="section" id="ru-p3">
+        <div class="sec-header">
+          <div class="sec-icon ic-amber">📋</div>
+          <div>
+            <div class="sec-num">Промт 03</div>
+            <div class="sec-title">Анализ сайта с точки зрения пользователя (UX + оффер)</div>
+            <div class="sec-desc">Удобство, структура, доверие, барьеры конверсии и точки роста</div>
+          </div>
+        </div>
+        <p class="intro-text">Оценка сайта глазами клиента: удобство структуры, понятность навигации, доверие, сила оффера, наличие барьеров к конверсии и точки роста.</p>
+        <div class="sub-label">Промт</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Скопировать и заполнить</span><button class="copy-btn" onclick="cp('ru-t3')">Копировать</button></div>
+          <div class="box-text" id="ru-t3">Ты — опытный UX-стратег и эксперт по конверсии. Твоя задача — провести детальный аудит сайта
+глазами потенциального клиента: человека, который впервые попал на страницу
+и ещё не принял решение о покупке/заявке.
+
+Проанализируй сайт по следующим блокам:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. СКОРОСТЬ ПОНИМАНИЯ ПРОДУКТА
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Оцени, насколько быстро новый посетитель получает ответы на четыре ключевых вопроса
+— и где именно на странице (или вообще не находит):
+— Что это? (суть продукта)
+— Для кого? (целевая аудитория)
+— Зачем? (какую задачу или боль решает)
+— Почему именно здесь? (ключевое отличие от альтернатив)
+Для каждого вопроса укажи: ✓ есть и понятно / ~ есть, но размыто / ✗ отсутствует
+Затем дай итоговую оценку скорости понимания:
+🟢 Быстро (5–7 сек) / 🟡 Медленно (15–30 сек) / 🔴 Критично (30+ сек)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. ПЕРВЫЙ ЭКРАН И ЗАХВАТ ВНИМАНИЯ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Понятно ли с первых 5 секунд: кто это, для кого и что предлагают?
+— Есть ли чёткий заголовок с пользой (а не название компании)?
+— Визуальная иерархия: куда смотрит глаз в первую очередь?
+— Есть ли призыв к действию выше линии прокрутки?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. СИЛА ОФФЕРА
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Что конкретно предлагает сайт? Сформулируй оффер в 1–2 предложениях так, как его поймёт клиент.
+— Ответ на вопрос "Почему я должен выбрать именно вас?" — есть ли он явно?
+— Уникальность: чем предложение отличается от конкурентов?
+— Конкретность: цифры, сроки, гарантии, результат — или всё размыто?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. ЭМОЦИОНАЛЬНАЯ ПРОДАЖА [только если есть проблемы]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Выписывай этот блок ТОЛЬКО если есть явные проблемы. Если сайт справляется — пропусти.
+— Есть ли образы, истории или формулировки, которые вызывают желание ("хочу это")?
+— Апеллирует ли сайт к ситуации/проблеме клиента, или только к техническим параметрам?
+— Визуалы показывают продукт в действии или на белом фоне?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. ДОВЕРИЕ И СОЦИАЛЬНОЕ ДОКАЗАТЕЛЬСТВО
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Есть ли отзывы? Они живые или шаблонные?
+— Кейсы, портфолио, результаты с цифрами?
+— Логотипы клиентов / партнёров / СМИ?
+— Команда с фото и именами, или безликая компания?
+— Сертификаты, лицензии, гарантии?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. СТРУКТУРА И НАВИГАЦИЯ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Логична ли структура страницы? Ведёт ли она к целевому действию?
+— Понятны ли пункты меню новому посетителю?
+— Есть ли перегруз информацией, "полотна" текста, нагромождение блоков?
+— Насколько легко найти цену / условия / контакты?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. КНОПКИ И ПРИЗЫВЫ К ДЕЙСТВИЮ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Проверь все основные CTA: главная, карточки товаров/услуг, страница продукта.
+— Соответствует ли текст кнопки намерению пользователя на этом этапе?
+— Есть ли вообще кнопка покупки/заявки там, где она нужна?
+— Видна ли главная кнопка визуально (цвет, размер, расположение)?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. БАРЬЕРЫ К КОНВЕРСИИ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Что может остановить клиента от заявки/покупки?
+— Форма: сколько полей, насколько сложно заполнить?
+— Есть ли страхи, которые сайт не закрывает?
+— Неудобство на мобильном? Скорость загрузки, технические проблемы (если видны)?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. ТОЧКИ РОСТА — ТОП-3
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Выдели 3 изменения с наибольшим потенциальным влиянием на конверсию. Для каждого:
+— Что сейчас (проблема) / Что сделать (решение) / Почему это важно (обоснование)
+
+ФОРМАТ: Оценивай честно, как консультант — без лести.
+По каждому блоку: краткий вывод + конкретные наблюдения.
+Итог — общая оценка сайта по шкале от 1 до 10 с пояснением.
+
+Сайт для анализа: [ВСТАВИТЬ URL ИЛИ ОПИСАНИЕ СТРАНИЦЫ]</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- RU 04 -->
+      <section class="section" id="ru-p4">
+        <div class="sec-header">
+          <div class="sec-icon ic-pink">💬</div>
+          <div>
+            <div class="sec-num">Промт 04</div>
+            <div class="sec-title">Анализ ответов клиентам</div>
+            <div class="sec-desc">Проверка сообщений клиентам: полнота, аргументация, убедительность</div>
+          </div>
+        </div>
+        <p class="intro-text">Проверка твоих сообщений клиентам: полностью ли закрыт запрос, есть ли слабые места, что можно усилить в аргументации, ясности и убедительности ответа.</p>
+        <div class="sub-label">Промт</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Скопировать и заполнить</span><button class="copy-btn" onclick="cp('ru-t4')">Копировать</button></div>
+          <div class="box-text" id="ru-t4">Ты — эксперт по деловой коммуникации и продажам. Твоя задача — разобрать мой ответ клиенту
+и честно оценить его качество: насколько он закрывает запрос, убеждает
+и продвигает к следующему шагу.
+
+Я дам тебе:
+[ЗАПРОС КЛИЕНТА] — что написал или спросил клиент
+[МОЙ ОТВЕТ] — моё сообщение в ответ
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. ЗАКРЫТИЕ ЗАПРОСА
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Полностью ли отвечено на вопрос или запрос клиента?
+— Есть ли что-то, о чём клиент спрашивал явно или подразумевал — но ответ обошёл стороной?
+— Если запрос содержал несколько вопросов — все ли разобраны?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. ЯСНОСТЬ И СТРУКТУРА
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Легко ли читается ответ? Нет ли перегруза, воды или размытых формулировок?
+— Понятна ли главная мысль с первого прочтения?
+— Есть ли логика изложения — или мысли идут вразнобой?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. УБЕДИТЕЛЬНОСТЬ АРГУМЕНТАЦИИ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Есть ли конкретные факты, цифры, примеры — или всё на уровне общих слов?
+— Насколько весомы аргументы? Что из них слабое и почему?
+— Есть ли утверждения, которые клиент может легко оспорить или проигнорировать?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. РАБОТА С КОНТЕКСТОМ КЛИЕНТА
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Учитывает ли ответ ситуацию, тон и запрос именно этого клиента — или звучит шаблонно?
+— Есть ли признаки того, что клиент чем-то обеспокоен, сомневается или возражает
+  — и закрыт ли этот подтекст?
+— Соответствует ли тон ответа ситуации (слишком формально / слишком легко / в самый раз)?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. СЛЕДУЮЩИЙ ШАГ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Понятно ли клиенту, что делать дальше?
+— Есть ли конкретный призыв к действию или предложение продолжить диалог?
+— Или ответ просто "закрывает тему" и не двигает коммуникацию вперёд?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. ИТОГ И УЛУЧШЕННАЯ ВЕРСИЯ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Общая оценка ответа: X/10
+Главные слабые места (кратко, 2–4 пункта)
+
+Затем напиши улучшенную версию моего ответа — с теми же фактами и сутью,
+но сильнее по ясности, аргументации и следующему шагу.
+Не переписывай смысл, только усиль подачу.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ДАННЫЕ ДЛЯ АНАЛИЗА
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[ЗАПРОС КЛИЕНТА]:
+(вставь сюда)
+
+[МОЙ ОТВЕТ]:
+(вставь сюда)</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- RU 05 -->
+      <section class="section" id="ru-p5">
+        <div class="sec-header">
+          <div class="sec-icon ic-green">📄</div>
+          <div>
+            <div class="sec-num">Промт 05</div>
+            <div class="sec-title">Оптимизация в виде Google документа</div>
+            <div class="sec-desc">Только для Claude — оформление с брендовыми цветами</div>
+          </div>
+        </div>
+        <p class="intro-text">Оптимизируй текст для ясности и понятности и оформи его в виде Google Документа с брендовыми цветами.</p>
+        <div class="sub-label">Промт</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Скопировать и заполнить</span><button class="copy-btn" onclick="cp('ru-t5')">Копировать</button></div>
+          <div class="box-text" id="ru-t5">Оптимизируй текст для ясности и понятности
+и оформи его в виде Google Документа с брендовыми цветами.
+
+Бренд: [ВСТАВИТЬ ССЫЛКУ НА САЙТ]
+
+Текст для оптимизации:
+[ВСТАВИТЬ ТЕКСТ]</div>
+        </div>
+        <div class="tip">ℹ️ Claude извлечёт брендовые цвета из ссылки и применит их к заголовкам, разделителям и акцентным элементам документа.</div>
+      </section>
+
+    </div><!-- /lang-ru -->
+
+    <!-- ═══════════════ EN ═══════════════ -->
+    <div class="lang-section" id="lang-en">
+
+      <div class="doc-top">
+        <div class="doc-chip">⚡ PPC Prompt Toolkit</div>
+        <div class="doc-title">Google Ads & Marketing — Prompt Library</div>
+        <div class="doc-sub">5 ready-to-use prompts for senior PPC specialists — copy, paste, and replace the highlighted fields</div>
+      </div>
+
+      <!-- EN 01 -->
+      <section class="section" id="en-p1">
+        <div class="sec-header">
+          <div class="sec-icon ic-blue">✏️</div>
+          <div>
+            <div class="sec-num">Prompt 01</div>
+            <div class="sec-title">Ad Copywriting</div>
+            <div class="sec-desc">Google Ads, Meta Ads and other platforms — headlines, descriptions, CTAs</div>
+          </div>
+        </div>
+        <p class="intro-text">Creating ad copy for Google Ads, Meta Ads and other platforms: headlines, descriptions, CTAs, variants for different audiences and campaign objectives.</p>
+        <div class="sub-label">Role</div>
+        <p class="intro-text">Act as a senior PPC copywriter with experience creating high-converting ads for Google Ads.</p>
+        <div class="sub-label">Task</div>
+        <ul class="req-list">
+          <li>Create 2 completely different ads, each with its own distinct angle (e.g. price / benefit / pain / trust / speed / result)</li>
+          <li>Use product advantages, features, discounts, promotions, guarantees, urgency or other elements that can increase CTR and conversions</li>
+        </ul>
+        <div class="sub-label">For each ad, provide</div>
+        <ul class="req-list">
+          <li>15 headlines (up to 30 characters, all different in meaning, no repeated ideas)</li>
+          <li>4 short descriptions (up to 90 characters)</li>
+          <li>5 long headlines (up to 90 characters)</li>
+        </ul>
+        <div class="sub-label">Requirements</div>
+        <ul class="req-list">
+          <li>Use only real USPs and the actual offer — do not invent facts</li>
+          <li>Increase CTR through specificity: numbers, deadlines, benefits</li>
+          <li>Avoid repeating phrasing across all fields</li>
+        </ul>
+        <div class="sub-label">Prompt</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Copy & fill in</span><button class="copy-btn" onclick="cp('en-t1')">Copy</button></div>
+          <div class="box-text" id="en-t1">Act as a senior PPC copywriter with experience creating high-converting ads for Google Ads.
+
+Create 2 completely different ads, each with its own distinct angle
+(e.g. price / benefit / pain / trust / speed / result).
+
+Use product advantages, features, discounts, promotions, guarantees, urgency
+or other elements that can increase CTR and conversions.
+
+For each ad, provide:
+— 15 headlines (up to 30 characters, all different in meaning, no repeated ideas)
+— 4 short descriptions (up to 90 characters)
+— 5 long headlines (up to 90 characters)
+
+Requirements:
+— Use only real USPs and the actual offer — do not invent facts
+— Increase CTR through specificity: numbers, deadlines, benefits
+— Avoid repeating phrasing across all fields
+
+Product/brand link: [INSERT LINK]
+Current ads and keywords (if available): [ATTACH FILE OR PASTE TEXT]</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- EN 02 -->
+      <section class="section" id="en-p2">
+        <div class="sec-header">
+          <div class="sec-icon ic-teal">🔍</div>
+          <div>
+            <div class="sec-num">Prompt 02</div>
+            <div class="sec-title">Brand & Product Analysis</div>
+            <div class="sec-desc">USPs, strengths, review analysis, conclusions for advertising</div>
+          </div>
+        </div>
+        <p class="intro-text">Act as a senior PPC strategist and marketing analyst.</p>
+        <ul class="req-list">
+          <li>Analyse the client's website and give me a brief introduction to the brand: what the company does, what it sells, who it sells to, and what its core value is. Write simply, clearly and without fluff</li>
+          <li>Analyse the product/service and identify all strengths, features and unique qualities that can be used as USPs: materials, technologies, service, guarantees, timelines, experience, approach, additional benefits</li>
+          <li>Analyse reviews of the brand on the client's site and external platforms. Briefly show: what is most praised, what matters to customers, what pain points the product addresses, whether there is any recurring negative feedback</li>
+          <li>At the end, give a conclusion: which 3–5 key advantages should be used in Google Ads</li>
+        </ul>
+        <div class="sub-label">Prompt</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Copy & fill in</span><button class="copy-btn" onclick="cp('en-t2')">Copy</button></div>
+          <div class="box-text" id="en-t2">Act as a senior PPC strategist and marketing analyst.
+
+Analyse the client's website and give me a brief introduction to the brand:
+what the company does, what it sells, who it sells to, and what its core value is.
+Write simply, clearly and without fluff.
+
+Then analyse the product/service and identify all strengths, features and unique qualities
+that can be used as USPs: materials, technologies, service, guarantees, timelines,
+experience, approach, additional benefits.
+
+After that, analyse reviews of the brand on the client's site and external platforms.
+Briefly show: what is most praised, what matters to customers,
+what pain points the product addresses, whether there is any recurring negative feedback.
+
+At the end, give a conclusion: which 3–5 key advantages should be used in Google Ads.
+
+Client website: [INSERT LINK]</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- EN 03 -->
+      <section class="section" id="en-p3">
+        <div class="sec-header">
+          <div class="sec-icon ic-amber">📋</div>
+          <div>
+            <div class="sec-num">Prompt 03</div>
+            <div class="sec-title">Site UX & Offer Audit (User Perspective)</div>
+            <div class="sec-desc">Navigation, structure, trust, conversion barriers and growth opportunities</div>
+          </div>
+        </div>
+        <p class="intro-text">Site evaluation from a customer's perspective: navigation usability, clarity of structure, trust, offer strength, conversion barriers and growth opportunities.</p>
+        <div class="sub-label">Prompt</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Copy & fill in</span><button class="copy-btn" onclick="cp('en-t3')">Copy</button></div>
+          <div class="box-text" id="en-t3">You are an experienced UX strategist and conversion expert. Your task is to conduct a detailed
+audit of the site from the perspective of a potential customer: someone who has landed
+on the page for the first time and has not yet decided to buy or submit a request.
+
+Analyse the site across the following blocks:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. SPEED OF PRODUCT COMPREHENSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Assess how quickly a new visitor gets answers to four key questions
+— and where on the page (or whether they find them at all):
+— What is this? (the product itself)
+— For whom? (target audience)
+— Why? (what problem or pain it solves)
+— Why here? (key difference from alternatives)
+For each, mark as: ✓ exists and clear / ~ exists but vague / ✗ missing
+Then give an overall comprehension speed rating:
+🟢 Fast (5–7 sec) / 🟡 Slow (15–30 sec) / 🔴 Critical (30+ sec or never understood)
+Specify what exactly slows down comprehension and how to fix it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. FIRST SCREEN & ATTENTION CAPTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Is it clear within 5 seconds: who this is, for whom, and what is being offered?
+— Is there a clear benefit-led headline (not just the company name)?
+— Visual hierarchy: where does the eye go first?
+— Is there a CTA above the fold?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. OFFER STRENGTH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— What exactly does the site offer? Describe the offer in 1–2 sentences as a customer would understand it.
+— Is "Why should I choose you?" answered explicitly?
+— Uniqueness: how does the offer differ from competitors?
+— Specificity: numbers, deadlines, guarantees, results — or is everything vague?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. EMOTIONAL SELLING [only if problems exist]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Include this block ONLY if there are clear problems. Skip if the site handles it well.
+— Are there images, stories or phrasing that trigger desire ("I want this")?
+— Does the site appeal to the customer's situation/problem, or only to technical specs?
+— Do visuals show the product in real use, or on a white background?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. TRUST & SOCIAL PROOF
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Are there reviews? Are they genuine or templated?
+— Case studies, portfolio, results with numbers?
+— Client/partner/media logos?
+— Team with photos and names, or a faceless company?
+— Certificates, licences, guarantees?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. STRUCTURE & NAVIGATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Is the page structure logical? Does it lead to the target action?
+— Are menu items clear to a new visitor?
+— Is there information overload, walls of text, cluttered blocks?
+— How easy is it to find pricing / terms / contacts?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. BUTTONS & CALLS TO ACTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Check all main CTAs: homepage, product/service cards, product page.
+— Does the button text match user intent at that stage?
+— Is there a buy/enquire button where it is needed?
+— Is the main button visually prominent (colour, size, placement)?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. CONVERSION BARRIERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— What might stop a customer from submitting a request / buying?
+— Form: how many fields, how hard is it to fill in?
+— Are there fears the site does not address?
+— Mobile usability issues? Load speed or technical problems (if visible)?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. TOP 3 GROWTH OPPORTUNITIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Identify 3 changes with the greatest potential impact on conversions. For each:
+— Current situation (problem) / What to do (solution) / Why it matters (rationale)
+
+FORMAT: Be honest, like a consultant — no flattery.
+Per block: brief conclusion + specific observations.
+End with an overall site rating from 1 to 10 with explanation.
+
+Site for audit: [INSERT URL OR PAGE DESCRIPTION]</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- EN 04 -->
+      <section class="section" id="en-p4">
+        <div class="sec-header">
+          <div class="sec-icon ic-pink">💬</div>
+          <div>
+            <div class="sec-num">Prompt 04</div>
+            <div class="sec-title">Client Reply Review</div>
+            <div class="sec-desc">Coverage, argumentation, clarity and persuasiveness of your response</div>
+          </div>
+        </div>
+        <p class="intro-text">Review of your messages to clients: whether the request is fully addressed, weak points, and how to strengthen argumentation, clarity and persuasiveness.</p>
+        <div class="sub-label">Prompt</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Copy & fill in</span><button class="copy-btn" onclick="cp('en-t4')">Copy</button></div>
+          <div class="box-text" id="en-t4">You are an expert in business communication and sales. Your task is to analyse my reply
+to a client and honestly assess its quality: how well it addresses the request,
+persuades, and moves toward the next step.
+
+I will provide:
+[CLIENT REQUEST] — what the client wrote or asked
+[MY REPLY] — my response message
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. ADDRESSING THE REQUEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Is the client's question or request fully answered?
+— Is there anything the client asked explicitly or implicitly that the reply missed?
+— If the request contained multiple questions — were all of them addressed?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. CLARITY & STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Is the reply easy to read? Any overload, waffle, or vague wording?
+— Is the main point clear on first read?
+— Is there a logical flow — or are thoughts scattered?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. PERSUASIVENESS OF ARGUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Are there specific facts, numbers, examples — or only general statements?
+— How strong are the arguments? Which are weak and why?
+— Are there claims the client could easily dismiss or ignore?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. WORKING WITH CLIENT CONTEXT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Does the reply account for this specific client's situation, tone and request
+  — or does it feel templated?
+— Are there signs the client has concerns, doubts or objections
+  — and are those addressed?
+— Does the tone match the situation (too formal / too casual / just right)?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. NEXT STEP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Does the client know what to do next?
+— Is there a specific call to action or invitation to continue the dialogue?
+— Or does the reply simply "close the topic" without moving things forward?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. CONCLUSION & IMPROVED VERSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Overall score: X/10
+Key weaknesses (briefly, 2–4 points)
+
+Then write an improved version of my reply — same facts and substance,
+but stronger in clarity, argumentation and next step.
+Do not rewrite the meaning — only strengthen the delivery.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DATA FOR ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[CLIENT REQUEST]:
+(paste here)
+
+[MY REPLY]:
+(paste here)</div>
+        </div>
+      </section>
+
+      <hr class="divider">
+
+      <!-- EN 05 -->
+      <section class="section" id="en-p5">
+        <div class="sec-header">
+          <div class="sec-icon ic-green">📄</div>
+          <div>
+            <div class="sec-num">Prompt 05</div>
+            <div class="sec-title">Google Doc Optimizer</div>
+            <div class="sec-desc">Claude only — formatting with brand colours</div>
+          </div>
+        </div>
+        <p class="intro-text">Optimise the text for clarity and readability, and format it as a Google Document with brand colours.</p>
+        <div class="sub-label">Prompt</div>
+        <div class="box">
+          <div class="box-bar"><span class="box-label">Copy & fill in</span><button class="copy-btn" onclick="cp('en-t5')">Copy</button></div>
+          <div class="box-text" id="en-t5">Optimise the text for clarity and readability,
+and format it as a Google Document with brand colours.
+
+Brand: [INSERT WEBSITE LINK]
+
+Text to optimise:
+[PASTE TEXT HERE]</div>
+        </div>
+        <div class="tip">ℹ️ Claude will extract brand colours from the link and apply them to headings, dividers and accent elements in the output document.</div>
+      </section>
+
+    </div><!-- /lang-en -->
+
+  </main>
+</div>
+
+<script>
+function setLang(lang) {
+  document.getElementById('lang-ru').classList.toggle('visible', lang === 'ru');
+  document.getElementById('lang-en').classList.toggle('visible', lang === 'en');
+  document.getElementById('sidebar-ru').style.display = lang === 'ru' ? '' : 'none';
+  document.getElementById('sidebar-en').style.display = lang === 'en' ? '' : 'none';
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function setActive(el, lang) {
+  document.querySelectorAll('#sidebar-' + lang + ' .nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function cp(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText || el.textContent;
+  const btn = el.closest('.box').querySelector('.copy-btn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = btn.textContent.includes('Copy') ? 'Copied!' : 'Скопировано!';
+      setTimeout(() => btn.textContent = btn.textContent.includes('Copied') ? 'Copy' : 'Копировать', 1800);
+    }).catch(() => fallbackCopy(text, btn));
+  } else {
+    fallbackCopy(text, btn);
+  }
+}
+
+function fallbackCopy(text, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  const orig = btn.textContent;
+  btn.textContent = orig.includes('Copy') ? 'Copied!' : 'Скопировано!';
+  setTimeout(() => btn.textContent = orig, 1800);
+}
+
+// Scroll spy
+['ru','en'].forEach(lang => {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        document.querySelectorAll('#sidebar-' + lang + ' .nav-item').forEach(n => {
+          n.classList.toggle('active', n.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, {threshold: 0.3});
+  document.querySelectorAll('#lang-' + lang + ' .section').forEach(s => obs.observe(s));
+});
+</script>
+</body>
+</html>
